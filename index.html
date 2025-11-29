@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MapTiler Globe Control</title>
+  <script src="https://cdn.maptiler.com/maptiler-sdk-js/v3.9.0/maptiler-sdk.umd.min.js"></script>
+  <link href="https://cdn.maptiler.com/maptiler-sdk-js/v3.9.0/maptiler-sdk.css" rel="stylesheet"/>
+  <style>
+    body { margin:0; padding:0; }
+    #map { position:absolute; top:0; bottom:0; width:100%; }
+    .info-panel {
+      position:absolute; top:10px; left:10px; z-index:1;
+      background:rgba(255,255,255,0.9); padding:15px; border-radius:8px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.2); max-width:260px;
+    }
+    .info-panel h3 { margin:0 0 10px; font-size:16px; color:#333; }
+    .info-panel p { margin:5px 0; font-size:13px; color:#666; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="info-panel">
+    <h3>Globe Control Demo</h3>
+    <p>Use the projection control to toggle between Mercator and Globe.</p>
+    <p><strong>Current projection:</strong> <span id="projection-display">mercator</span></p>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Set your MapTiler API key
+      maptilersdk.config.apiKey = 'duDibeLwnR7FadzBmNO8';
+
+      // Initialize map with your custom style
+      const map = new maptilersdk.Map({
+        container: 'map',
+        style: 'https://api.maptiler.com/maps/019acf94-b488-7ec9-94bd-bf1f63086769/style.json?key=duDibeLwnR7FadzBmNO8',
+        center: [-52.47437, -13.29009],
+        zoom: 1.2,
+        projection: 'mercator' // start in Mercator
+      });
+
+      // Controls
+      map.addControl(new maptilersdk.NavigationControl(), 'top-right');
+      map.addControl(new maptilersdk.MaptilerProjectionControl(), 'top-right'); // toggle Mercator/Globe
+      map.addControl(new maptilersdk.GeolocateControl({
+        positionOptions: { enableHighAccuracy: true },
+        trackUserLocation: true
+      }), 'top-right');
+      map.addControl(new maptilersdk.ScaleControl(), 'bottom-left');
+
+      // Update projection display
+      map.on('projection', () => {
+        const currentProjection = map.getProjection().name; // use .name
+        document.getElementById('projection-display').textContent = currentProjection;
+      });
+
+      // Add atmosphere/fog when globe is active
+      map.on('load', () => {
+        map.setFog({
+          color: 'rgb(186, 210, 235)',
+          'high-color': 'rgb(36, 92, 223)',
+          'horizon-blend': 0.02,
+          'space-color': 'rgb(11, 11, 25)',
+          'star-intensity': 0.6
+        });
+        console.log('Map loaded successfully with custom style');
+      });
+    });
+  </script>
+</body>
+</html>
